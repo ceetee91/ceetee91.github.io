@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Using AmithlonUp</title>
+<meta name="description" content="How to build AmithlonUp, start it from a USB stick, install it on a hard disk, and use its 3D and PowerPC libraries.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="bar"><div class="in">
+  <a class="brand" href="index.html">Amithlon<span>Up</span></a>
+  <nav>
+    <a href="index.html">About</a>
+    <a href="usage.html" class="on">Using it</a>
+    <a href="showcase.html">3D showcase</a>
+    <a href="https://github.com/ceetee91/amithlon-up">Source</a>
+    <a href="../index.html">ceetee91</a>
+  </nav>
+</div></header>
+
+<main class="wrap narrow">
+  <div class="hero" style="padding-bottom:16px">
+    <h1>Using it</h1>
+    <p class="lead">The quickest way is the prebuilt stick: download it, add your CD image and the update, and start the PC. You can also build it yourself on Linux, then start it from a USB stick, install it on a PC's hard disk, or run it in QEMU.</p>
+    <div class="toc">
+      <a href="#prebuilt">Prebuilt stick</a>
+      <a href="#need">What you need</a>
+      <a href="#build">Build</a>
+      <a href="#qemu">Try it in QEMU</a>
+      <a href="#stick">USB stick</a>
+      <a href="#install">Install on a hard disk</a>
+      <a href="#libs">3D and PowerPC</a>
+      <a href="#tips">Tips for demos</a>
+      <a href="#settings">Settings</a>
+      <a href="#trouble">Troubleshooting</a>
+    </div>
+  </div>
+
+  <section id="prebuilt">
+    <h2>The prebuilt stick</h2>
+    <p>Release <a href="https://github.com/ceetee91/amithlon-up/releases/tag/v0.1.0">0.1.0</a> is a stick image with nothing of Amithlon or AmigaOS on it. You need:</p>
+    <ul>
+      <li>a PC with a 64-bit Intel or AMD processor, BIOS or UEFI (with UEFI, switch Secure Boot off);</li>
+      <li>a USB stick of 4 GB or more;</li>
+      <li>your own AmigaOS XL CD, as an <code>.iso</code> image (or the CD in a drive of the PC), and the Amithlon 1.31 update, <code>AmithlonUpdate131.lha</code>.</li>
+    </ul>
+    <h3>1. Write the stick</h3>
+    <p>Download <code>amithlon-prebuilt.img.xz</code> (163 MiB) from the <a href="https://github.com/ceetee91/amithlon-up/releases/tag/v0.1.0">release page</a>. balenaEtcher, Raspberry Pi Imager, GNOME Disks and Rufus write the <code>.xz</code> file as it is. On Linux:</p>
+    <pre><code>sha256sum -c amithlon-prebuilt.img.xz.sha256
+xz -dc amithlon-prebuilt.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync</code></pre>
+    <h3>2. Add your CD and the update</h3>
+    <p>The stick's first partition, <code>AMITHLON</code>, is a FAT volume that any computer can write to. Copy <code>AmigaOS XL.iso</code> and <code>AmithlonUpdate131.lha</code> onto it, at the top or into <code>amithlon/</code>.</p>
+    <h3>3. Start the PC from the stick</h3>
+    <p>The first start shows line by line what it builds from your files:</p>
+    <ul>
+      <li>the emulator's files, each checked against its known checksum;</li>
+      <li>the Amiga's boot disk;</li>
+      <li>CD0:, made from your CD image;</li>
+      <li>the <code>PC0:</code> exchange drive and <code>PC0:AmithlonSetup</code>.</li>
+    </ul>
+    <p>The first start takes about a minute longer. Then the Workbench comes, and every later start goes straight to it. Without the CD it says what is missing and switches off.</p>
+    <h3>4. Set up AmigaOS 3.9</h3>
+    <p>Install AmigaOS 3.9 from CD0: as usual. Then, in a Shell, run:</p>
+    <pre><code>execute PC0:AmithlonSetup/install</code></pre>
+    <p>It installs the Amithlon drivers and patches, sound, network, the PC0: tools, and the 3D and PowerPC libraries. The stick's boot menu can also install everything on the PC's hard disk (<a href="#install">below</a>).</p>
+  </section>
+
+  <section id="need">
+    <h2>What you need to build it yourself</h2>
+    <ul>
+      <li><strong>Your own AmigaOS XL CD</strong> (Amithlon), as an image file, and for the patches, sound and network the update archive <code>AmithlonUpdate131.lha</code>. Nothing of Amithlon or AmigaOS comes with this project.</li>
+      <li><strong>A Linux computer to build on</strong>: x86-64, ideally with KVM for QEMU. From macOS, use the build VM in the repository's <code>tools/vm</code>.</li>
+      <li><strong>Build tools</strong>:
+        <ul>
+          <li><code>gcc</code> and binutils, <code>clang</code>/LLVM with <code>lld</code>, <code>make</code>, <code>flex</code>, <code>bison</code>, <code>perl</code>, libelf, <code>curl</code>, <code>xz</code> and <code>python3</code></li>
+          <li>For 3D: the Mesa and libdrm development files</li>
+          <li>For the Amiga libraries: i686 binutils and gcc, and bebbo's <code>m68k-amigaos-gcc</code></li>
+        </ul>
+      </li>
+      <li><strong>The PC to run it on</strong>: a 64-bit Intel or AMD processor, BIOS or UEFI. With UEFI, switch Secure Boot off.</li>
+    </ul>
+  </section>
+
+  <section id="build">
+    <h2>Build</h2>
+    <pre><code>git clone https://github.com/ceetee91/amithlon-up.git
+cd amithlon-up/runtime
+
+python3 extract_payload.py --cd "/path/to/AmigaOS XL.iso"   # once: the original files, checked by sha256
+make kernel                                                 # once: the Linux kernel
+make wifi                                                   # optional: wireless networks
+
+# Amiga side: the 3D and PowerPC libraries and their i386 halves
+export PATH=$HOME/opt/amiga/bin:$PATH
+sh amiga/warp3d/build.sh     # build/warp3d: Warp3D.library, warp3d.elf
+sh amiga/gl/build.sh         # build/agl:    agl, minigl, ogles2, ogles3.library
+sh amiga/minigl/build.sh     # build/minigl: libmgl.a
+sh amiga/ppc/build.sh        # build/ppc:    powerpc, ppc, Warp3DPPC.library, powerpc.elf, runelf
+
+# Linux side, with the GPU renderer (GL=1) and the PowerPC daemon (PPC=1)
+make GL=1 PPC=1 initramfs</code></pre>
+    <p class="dim">When cross-building, add <code>TARGET_CC="x86_64-linux-gnu-gcc -m64" GL_CC=x86_64-linux-gnu-gcc</code>. With <code>GL=1</code> the initramfs grows from about 13 MB to 84 MB, because Mesa and LLVM come with it. Leave out <code>GL=1</code> and <code>PPC=1</code> for the plain system without 3D or PowerPC.</p>
+  </section>
+
+  <section id="qemu">
+    <h2>Try it in QEMU</h2>
+    <pre><code>python3 boot.py --memory 1024 --pool 384</code></pre>
+    <ul>
+      <li><code>--memory 1024</code>: with the GPU renderer, give the machine 1 GB or more.</li>
+      <li><code>--pool 384</code>: gives the Amiga about 380 MB of fast memory. Demos that allocate 64 MB or more (demotron++, Demoskope, Universe, FreeSpace) need it.</li>
+      <li><code>--append "..."</code>: passes <a href="#settings">settings</a>.</li>
+    </ul>
+    <p>Without KVM it still runs, on QEMU's software CPU, but it is slow: about two minutes to reach the Workbench.</p>
+  </section>
+
+  <section id="stick">
+    <h2>Start it from a USB stick</h2>
+    <pre><code>python3 mkusb.py -o build/amithlon-usb.img --iso "/path/to/AmigaOS XL.iso"
+sudo dd if=build/amithlon-usb.img of=/dev/disk/by-id/usb-YOUR_STICK bs=4M conv=fsync status=progress</code></pre>
+    <ul>
+      <li>Use the stick's name from <code>/dev/disk/by-id/</code> without <code>-part1</code>. <strong>A wrong name here erases another disk.</strong></li>
+      <li>The stick holds your copy of AmigaOS: don't give it to anyone.</li>
+      <li><code>mkusb.py --help</code> lists the options: memory pool, network and Wi-Fi, screen mode and scaling, time zone, exchange files, and extra settings (<code>--append</code>).</li>
+    </ul>
+  </section>
+
+  <section id="install">
+    <h2>Install it on a PC's hard disk</h2>
+    <div class="note"><strong>So far this has only been run in QEMU, with virtual disks.</strong> Use a PC and a disk with nothing on them that you need: the whole disk is erased. Disks with 4096-byte sectors aren't supported.</div>
+
+    <h3>1. Make the install CD or stick</h3>
+    <pre><code>python3 getpfs3.py       # once: downloads the PFS3 file system
+python3 mkiso.py --iso "/path/to/AmigaOS XL.iso" --update "/path/to/AmithlonUpdate131.lha"</code></pre>
+    <ul>
+      <li>The result is <code>build/amithlon-install.iso</code>. Burn it as a disc image, or write it to a stick with <code>dd</code> as above.</li>
+      <li>It needs <code>xorriso</code>, <code>mtools</code>, <code>dosfstools</code>, and GRUB for both kinds of PC (Debian: <code>grub-pc-bin</code> and <code>grub-efi-amd64-bin</code>).</li>
+      <li>Without the update archive, use <code>--no-setup</code>. You then get no patches, sound or network setup.</li>
+    </ul>
+
+    <h3>2. Install on the PC</h3>
+    <ol>
+      <li>Unplug any disks you want to keep. Start the PC from the CD or stick (often F12, F11, F8 or Esc).</li>
+      <li>Choose <strong>Install Amithlon on a disk of this PC</strong>. To look around without changing anything, choose <em>Try Amithlon without installing it</em>.</li>
+      <li>Answer the questions: keyboard, disk, the Amiga's file system, size of <code>DH0:</code>, options. Nothing is written until you type <code>DELETE</code>.</li>
+      <li>When it says <strong>Finished</strong>, take the CD or stick out and press Enter. The PC starts a small Workbench from its own disk, with your CD available as <code>CD0:</code>.</li>
+    </ol>
+    <div class="tbl"><table>
+      <tr><th>The Amiga's disk</th><th>What it means</th></tr>
+      <tr><td>Prepared, FFS</td><td>The file system of AmigaOS 3.9. The partitions are made; you only format them</td></tr>
+      <tr><td>Prepared, PFS3</td><td>The same, with a file system that needs no long check after a crash</td></tr>
+      <tr><td>Empty</td><td>You make the partitions yourself in HDToolBox, as in 2001</td></tr>
+    </table></div>
+
+    <h3>3. Install AmigaOS 3.9</h3>
+    <p>Open a Shell, then format the partitions. For FFS:</p>
+    <pre><code>format drive DH0: name System quick ffs intl noicons
+format drive DH1: name Work quick ffs intl noicons</code></pre>
+    <p>For PFS3, leave out <code>ffs intl</code>. Then run the AmigaOS installer, choosing the full installation and <code>System:</code> as the target:</p>
+    <pre><code>cd "CD0:OS-Version3.9"
+execute Installation</code></pre>
+    <p>Switch the PC off and on again. AmigaOS 3.9 now starts by itself. For the patches, sound and network, run this from a Shell, then restart:</p>
+    <pre><code>execute CD0:AmithlonSetup/install</code></pre>
+
+    <h3>The disk's layout</h3>
+    <div class="tbl"><table>
+      <tr><th>Partition</th><th>Size</th><th>What it is for</th></tr>
+      <tr><td><code>AMITHLONHD</code></td><td>2 GiB</td><td>The boot menu, Linux, the settings, and the copy of your CD (<code>CD0:</code>)</td></tr>
+      <tr><td><code>AMIEXCHHD</code></td><td>1 GiB</td><td><code>PC0:</code> on the Amiga, for exchanging files with Windows, macOS or Linux</td></tr>
+      <tr><td><code>AMIGAHD</code></td><td>the rest</td><td>The Amiga's hard disk, with its own Amiga partition table inside</td></tr>
+      <tr><td><code>BIOSBOOT</code></td><td>1 MB</td><td>GRUB for BIOS PCs</td></tr>
+    </table></div>
+  </section>
+
+  <section id="libs">
+    <h2>Add 3D and PowerPC to the Amiga</h2>
+    <p>The Linux side (the GPU renderer and the PPC daemon) comes in the initramfs. The Amiga side is a set of libraries that you copy into the Amiga, for example through the <code>PC0:</code> exchange partition:</p>
+    <div class="tbl"><table>
+      <tr><th>File (from <code>runtime/build/</code>)</th><th>Install as</th><th>What it is</th></tr>
+      <tr><td><code>warp3d/Warp3D.library</code></td><td><code>LIBS:Warp3D.library</code></td><td>Warp3D 4.0</td></tr>
+      <tr><td><code>warp3d/warp3d.elf</code></td><td><code>LIBS:warp3d.elf</code></td><td>the i386 half of all the 3D libraries</td></tr>
+      <tr><td><code>agl/agl.library</code></td><td><code>LIBS:agl.library</code></td><td>StormMESA's OpenGL 1.2</td></tr>
+      <tr><td><code>agl/minigl.library</code></td><td><code>LIBS:minigl.library</code></td><td>PiStorm3D's shared MiniGL</td></tr>
+      <tr><td><code>agl/ogles2.library</code>, <code>ogles3.library</code></td><td><code>LIBS:</code></td><td>OpenGL ES 2.0 and 3.x</td></tr>
+      <tr><td><code>ppc/powerpc.library</code></td><td><code>LIBS:powerpc.library</code></td><td>WarpOS</td></tr>
+      <tr><td><code>ppc/powerpc.elf</code></td><td><code>LIBS:powerpc.elf</code></td><td>its i386 half</td></tr>
+      <tr><td><code>ppc/ppc.library</code></td><td><code>LIBS:ppc.library</code></td><td>PowerUp</td></tr>
+      <tr><td><code>ppc/Warp3DPPC.library</code></td><td><code>LIBS:Warp3DPPC.library</code></td><td>Warp3D for PPC programs</td></tr>
+      <tr><td><code>ppc/runelf</code></td><td><code>C:runelf</code></td><td>starts PowerUp ELF programs</td></tr>
+    </table></div>
+    <ul>
+      <li><strong>PowerUp programs by name:</strong> put a bare <code>runelf</code> line in <code>S:User-Startup</code>. It opens ppc.library, which then lets ELF programs start from the Shell or from their Workbench icons like any other program. Otherwise use <code>runelf PROGRAM [ARGS]</code>.</li>
+      <li><strong>StormMESA's helper libraries</strong> (aglu, aglut, agle, aglsmap, and the PPC ones for Kheshkhash) run unchanged on our agl.library. Take them from Aminet (<code>util/libs/StormMesa_*</code>).</li>
+    </ul>
+  </section>
+
+  <section id="tips">
+    <h2>Tips for demos and games</h2>
+    <ul>
+      <li><strong>For 3D in a window, set the Workbench to a 16-bit mode</strong> in ScreenMode prefs. Fullscreen programs pick their own mode; the 15-, 16- and 32-bit modes are listed like the others.</li>
+      <li><strong>Choose the Amithlon AHI mode in AHI prefs.</strong> Demos that follow their music, such as Planet Potion, otherwise stay at their first frame.</li>
+      <li><strong>A program is silent?</strong> Amithlon has no Paula, the Amiga's own sound chip. For programs that cannot use AHI, run <code>Paula</code> in a Shell first, and <code>Paula OFF</code> afterwards. The setup CD built from the current source installs it; release 0.1.0 does not have it.</li>
+      <li><strong>Give big demos fast memory:</strong> <code>amithlon.pool=384</code> with <code>amithlon.memory=allocated</code>, or <code>--pool 384</code> in QEMU and with mkusb.</li>
+      <li><strong>Glare needs a PNG datatype</strong>, for example akPNG from Aminet (<code>util/dtype/akPNG-dt.lha</code>), which Amithlon's disk lacks.</li>
+      <li><strong>Many demos open a screen-mode requester first.</strong> Pick a 16-bit mode there.</li>
+    </ul>
+  </section>
+
+  <section id="settings">
+    <h2>Settings</h2>
+    <p>Settings are Linux kernel command-line options. Where to put them:</p>
+    <ul>
+      <li>an installed PC: <strong>Settings of this system</strong> in the boot menu, or <code>amithlon/options.txt</code> on its first partition;</li>
+      <li>a stick: <code>mkusb.py --append "..."</code>;</li>
+      <li>QEMU: <code>boot.py --append "..."</code>;</li>
+      <li>for one start only: press <code>e</code> in the boot menu.</li>
+    </ul>
+    <div class="tbl"><table>
+      <tr><th>Option</th><th>Default</th><th>What it does</th></tr>
+      <tr><td><code>amithlon.presenter=cpu</code></td><td>GPU</td><td>Show the screen with the CPU presenter instead of amithlon-gl</td></tr>
+      <tr><td><code>amithlon.scale=fit|integer|stretch</code></td><td>fit</td><td>How the Amiga screen is scaled to the panel</td></tr>
+      <tr><td><code>amithlon.cursor=0</code></td><td>KMS cursor</td><td>The emulator draws the mouse pointer itself</td></tr>
+      <tr><td><code>amithlon.accel=off</code></td><td>on</td><td>The emulator draws 2D itself instead of amithlon_fb</td></tr>
+      <tr><td><code>amithlon.accel=none</code></td><td></td><td>No amithlon_fb: plain framebuffer, no GPU presenter, no 3D</td></tr>
+      <tr><td><code>amithlon.vram=N</code></td><td>64</td><td>Video memory in MiB (16–256)</td></tr>
+      <tr><td><code>amithlon.rgb15=be|pc</code></td><td>both</td><td>Offer 15-bit screens in only one byte order</td></tr>
+      <tr><td><code>amithlon.argb=0</code></td><td>on</td><td>No big-endian 32-bit ARGB screens</td></tr>
+      <tr><td><code>amithlon.memory=allocated</code></td><td>reserved</td><td>Take the Amiga's fast memory from Linux at boot instead of a <code>memmap=</code> reservation</td></tr>
+      <tr><td><code>amithlon.pool=N</code></td><td>256</td><td>With <code>memory=allocated</code>: the fast memory in MiB</td></tr>
+      <tr><td><code>amithlon.3d=0</code></td><td>on</td><td>No Warp3D/GL renderer</td></tr>
+      <tr><td><code>amithlon.ppc_nojit</code></td><td>JIT</td><td>Run PowerPC code in the interpreter only</td></tr>
+      <tr><td><code>amithlon.ppc_swap=0</code></td><td>on</td><td>No byte-swapping window for PPC writes to video memory</td></tr>
+      <tr><td><code>amithlon.trace3d=1</code>, <code>gl_trace=N</code>, <code>ppc_trace</code>, <code>sound_trace</code></td><td>off</td><td>Diagnostic logs of Warp3D, GL, the PPC and the sound driver</td></tr>
+    </table></div>
+    <p class="dim">The full list, with the testing options, is in <a href="https://github.com/ceetee91/amithlon-up/blob/master/readme_ppc.md#settings">readme_ppc.md</a>.</p>
+  </section>
+
+  <section id="trouble">
+    <h2>Troubleshooting</h2>
+    <div class="tbl"><table>
+      <tr><th>What you see</th><th>What to do</th></tr>
+      <tr><td>The PC does not start from the stick</td><td>Switch Secure Boot off. On an older PC try a CD, or a stick made with <code>mkusb.py --iso ...</code></td></tr>
+      <tr><td>The picture is wrong or black</td><td>Try the boot menu entries for the screen, or without the graphics driver; or <code>amithlon.presenter=cpu</code></td></tr>
+      <tr><td>A 3D program draws nothing</td><td>Check that <code>warp3d.elf</code> is in <code>LIBS:</code> next to the library, and that the system was built with <code>GL=1</code></td></tr>
+      <tr><td>A PPC program says there is no PowerPC</td><td>Check <code>powerpc.elf</code> in <code>LIBS:</code> and a build with <code>PPC=1</code></td></tr>
+      <tr><td>A demo stays black or at its first frame</td><td>Set the Amithlon AHI mode, and give it more fast memory (<code>pool=384</code>)</td></tr>
+      <tr><td>It stopped starting after you changed a setting</td><td>Choose the boot entry <strong>careful</strong>, which ignores your settings files, then fix the setting</td></tr>
+      <tr><td>The installed AmigaOS does not start</td><td>Choose the entry for the CD's small Workbench, and repair it from there</td></tr>
+    </table></div>
+    <p>More detail is in the repository:</p>
+    <ul>
+      <li><a href="https://github.com/ceetee91/amithlon-up/blob/master/readme-inst.md">readme-inst.md</a> (installing)</li>
+      <li><a href="https://github.com/ceetee91/amithlon-up/blob/master/readme_ppc.md">readme_ppc.md</a> (3D and PowerPC)</li>
+      <li><a href="https://github.com/ceetee91/amithlon-up/blob/master/runtime/README.md">runtime/README.md</a> (building and running)</li>
+      <li><a href="https://github.com/ceetee91/amithlon-up/blob/master/docs/REAL_HARDWARE.md">docs/REAL_HARDWARE.md</a> (real PCs)</li>
+    </ul>
+  </section>
+</main>
+
+<footer><div class="wrap">AmithlonUp · <a href="https://github.com/ceetee91/amithlon-up">source</a> · <a href="https://github.com/m6502/amithlon">upstream</a> · <a href="../index.html">ceetee91</a></div></footer>
+</body>
+</html>

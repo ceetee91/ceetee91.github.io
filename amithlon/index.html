@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmithlonUp: AmigaOS on modern PCs, with GPU 3D and a PowerPC card</title>
+<meta name="description" content="A fork of m6502/amithlon: the original Amithlon emulator on a current Linux kernel, with Warp3D, MiniGL and OpenGL through Mesa and an emulated PowerPC card for WarpOS and PowerUp.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="bar"><div class="in">
+  <a class="brand" href="index.html">Amithlon<span>Up</span></a>
+  <nav>
+    <a href="index.html" class="on">About</a>
+    <a href="usage.html">Using it</a>
+    <a href="showcase.html">3D showcase</a>
+    <a href="https://github.com/ceetee91/amithlon-up">Source</a>
+    <a href="../index.html">ceetee91</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>Amithlon<span>Up</span></h1>
+    <p class="lead">The original Amithlon of 2001, running AmigaOS 3.9 on today's PCs. It runs on a current Linux kernel, draws 3D through the PC's GPU, and has an emulated PowerPC card for WarpOS and PowerUp software.</p>
+    <div class="btns">
+      <a class="btn primary" href="https://github.com/ceetee91/amithlon-up/releases/tag/v0.1.0">Download 0.1.0</a>
+      <a class="btn" href="showcase.html">See the 3D showcase</a>
+      <a class="btn" href="usage.html">How to use it</a>
+      <a class="btn" href="https://github.com/ceetee91/amithlon-up">Source on GitHub</a>
+    </div>
+    <div class="strip">
+      <a href="showcase.html#heavy-traffic"><img src="thumb/17-heavy_traffic.webp" alt="Heavy Traffic"></a>
+      <a href="showcase.html#kheshkhash"><img src="thumb/14-kheshkhash.webp" alt="Kheshkhash"></a>
+      <a href="showcase.html#wipeout-2097-warpos-port"><img src="thumb/47-wipeout_2097_warpos_port.webp" alt="wipEout 2097"></a>
+      <a href="showcase.html#demoskope"><img src="thumb/11-demoskope.webp" alt="Demoskope"></a>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>None of Amithlon or AmigaOS is in this project or in its download, and none of it is ever distributed.</strong>
+    You need your own original Amithlon CD ("AmigaOS XL") and the 1.31 update. The prebuilt stick takes the emulator, the Kickstart and the disk image from them on your PC the first time it starts, and checks them against known checksums.
+  </div>
+
+  <section class="narrow">
+    <h2>Background</h2>
+    <p><strong>Amithlon</strong> (Haage &amp; Partner, 2001) ran 68k AmigaOS on ordinary x86 PCs. A 68k just-in-time emulator by Bernd Meyer and Harald Frank ran as the only program on a trimmed, patched Linux 2.4 kernel. The emulator's source was never published. The kernel stayed at 2.4, so Amithlon only knew the hardware of its time: IDE disks, a few network cards, and accelerated graphics on Riva-era NVIDIA and Matrox cards only.</p>
+    <p><strong><a href="https://github.com/m6502/amithlon">m6502/amithlon</a></strong> by Manuel Montoto runs the <em>unmodified</em> original emulator on a current Linux kernel. Kernel modules and a supervisor give the emulator the devices it expects. It boots from a USB stick on BIOS and UEFI PCs and uses Linux's drivers for disks, USB, keyboards, touchpads, sound and wired and wireless networks. It has run on about ten real computers from 2011 to 2023, and a 45-part regression test runs it in QEMU.</p>
+    <p><strong>AmithlonUp</strong> is a fork of that project. It adds what the Amiga of the late 1990s got from expansion cards: <strong>3D graphics</strong> and a <strong>PowerPC CPU</strong>. It also adds an installer for a PC's hard disk. The emulator is still the original binary, untouched. Everything new is either a Linux program running next to it or an Amiga library loaded from <code>LIBS:</code>.</p>
+  </section>
+
+  <section id="changes">
+    <h2>What is new over m6502/amithlon</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>3D through the PC's GPU</h3>
+        <p>The Amiga's 3D APIs are reimplemented and drawn by Mesa on the host:</p>
+        <ul>
+          <li><strong>Warp3D</strong> 4.0 (V3 plus V4's vertex arrays and face culling), checked against Warp3D 4.2a</li>
+          <li><strong>StormMESA</strong>'s agl.library: OpenGL 1.2, 489 functions</li>
+          <li><strong>minigl.library</strong>: PiStorm3D's shared MiniGL</li>
+          <li><strong>OpenGL ES</strong> 2.0, 3.0 and 3.1 (ogles2, ogles3)</li>
+          <li><strong>MiniGL</strong> 1.x as a link library for 68k programs</li>
+        </ul>
+        <p class="dim">These are the APIs that QuarkTex NG offers under WinUAE. Warp3D also draws on 8-bit screens and the 8-bit Workbench.</p>
+      </div>
+      <div class="card">
+        <h3>A PowerPC card</h3>
+        <ul>
+          <li><strong>powerpc.library</strong> (WarpOS): RunPPC/Run68K nested both ways, PPC tasks, signals, semaphores, ports, XMsgs, programs started from Workbench</li>
+          <li><strong>ppc.library</strong> (PowerUp): an ELF loader, all 150 kernel functions, timers, threads, ports, exception and task hooks; ELF programs start by name</li>
+          <li><strong>Warp3DPPC.library</strong>, whose PPC calls reach Warp3D</li>
+          <li>A PowerPC 604e CPU with FPU and an <strong>x86-64 JIT</strong>, checked against qemu-powerpc, running next to the 68k emulator in shared memory</li>
+          <li>The <strong>byte-swapping window</strong> of CyberVision PPC and BVision cards, which wipEout 2097, MKD DeathTrial and FreeSpace need</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>GPU display presenter</h3>
+        <ul>
+          <li><code>amithlon-gl</code> shows the Amiga screen through DRM/KMS. A shader does the colour conversion and the scaling (fit, integer or stretch).</li>
+          <li>Only changed rows are uploaded, and frames are page-flipped at vertical blank.</li>
+          <li>The mouse pointer is a KMS hardware cursor.</li>
+          <li>The CPU presenter takes over if the GPU path cannot start.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>A new <code>amithlon_fb</code> kernel module</h3>
+        <ul>
+          <li>Video memory with tracked writes.</li>
+          <li>The emulator's 2D drawing commands (fill, copy, template, line) run in the kernel.</li>
+          <li><code>/dev/amithlon_3d</code> is the doorbell of the 3D renderer.</li>
+          <li>It fixes a race that left bands in windows, and wrong text colours on 16-bit screens.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>More screen modes</h3>
+        <ul>
+          <li>320-pixel-wide modes: 320×200, 320×240, 320×256 and 320×400</li>
+          <li>15-bit screens</li>
+          <li>16-bit and 32-bit screens in the Amiga's byte order, including CyberVision's ARGB32</li>
+          <li>Bitmap locks that behave as CyberGraphX's did, so PPC demos that keep their screen locked don't freeze the GUI</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Fixes to the 2001 originals</h3>
+        <ul>
+          <li><strong>Amithlon's own AHI sound driver</strong> had three bugs. They caused silence, a dead emulator after AHI_FreeAudio, and the "Cruel karma forms" crash. The setup CD now carries a fixed copy, patched from your own files.</li>
+          <li><strong>Sound for programs that know only Paula</strong>, the Amiga's own sound chip: the setup CD installs a <code>Paula</code> command, with two faults of the 2001 original mended (all channels on the right side, and channels that stayed silent at random).</li>
+          <li><strong>A race in the emulator's signal handler</strong>: a second signal could overwrite the frame of a native call it was resuming. powerpc.elf patches that one call while the library is open.</li>
+          <li>The supervisor no longer hangs when a signal handler runs during its injected mprotect.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>A prebuilt stick to download</h3>
+        <ul>
+          <li>One image to write to a USB stick: no build, no Linux needed.</li>
+          <li>Copy your CD image and <code>AmithlonUpdate131.lha</code> onto it, and start the PC.</li>
+          <li>The first start builds the rest from them, checking every piece against known checksums.</li>
+          <li>It also builds <code>PC0:AmithlonSetup</code>, which installs the drivers, patches, 3D and PowerPC libraries on AmigaOS 3.9.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Hard disk installer</h3>
+        <ul>
+          <li>One CD or USB stick sets up a BIOS or UEFI PC.</li>
+          <li>Afterwards the PC starts AmigaOS from its own disk, without asking anything.</li>
+          <li>Partitions come prepared for FFS or PFS3, or empty for HDToolBox.</li>
+          <li>The disk also gets a <code>PC0:</code> exchange partition and a copy of the CD as <code>CD0:</code>.</li>
+          <li>Settings are made in the boot menu or in plain text files.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Tools and tests</h3>
+        <ul>
+          <li>Cross-building from any host, and a build VM for macOS.</li>
+          <li>Most tests need no Amithlon: the PPC CPU against qemu-powerpc, real PPC programs on Musashi, and Warp3D and GL on llvmpipe.</li>
+          <li><code>amiga_run.py</code> and <code>run_parallel.py</code> boot Amithlon in QEMU, run programs, press keys and take screenshots.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="design">
+    <h2>How the pieces fit</h2>
+    <pre class="diagram"> 68k program ─► Warp3D.library / agl / minigl / ogles2 / ogles3.library   (68k, in LIBS:)
+                      │ fastcall into warp3d.elf (i386, loaded by the emulator)
+                      ▼
+                 ring of commands in Amiga memory + /dev/amithlon_3d doorbell
+                      ▼
+                 amithlon-gl (x86-64 Linux, Mesa: GBM, EGL, GL/GLES)
+                 ├─ Warp3D renderer, GL command stream
+                 └─ GPU presenter: shows the Amiga screen through KMS
+
+ PPC program ─► powerpc.library (WarpOS) / ppc.library (PowerUp)        (68k, in LIBS:)
+                      │ powerpc.elf (i386, in the emulator) → FIFO
+                      ▼
+                 amithlon-ppc (x86-64 Linux): PPC CPU + JIT, one thread per PPC task,
+                 the WarpOS and PowerUp kernels, Warp3DPPC → Warp3D.library
+
+ PC (BIOS or UEFI) → GRUB → Linux 7.x → supervisor → original Amithlon emulator → AmigaOS 3.9</pre>
+  </section>
+
+  <section id="software" class="narrow">
+    <h2>What runs</h2>
+    <p>The following were tested under QEMU. Each has screenshots in the <a href="showcase.html">showcase</a>.</p>
+    <ul>
+      <li><strong>WarpOS and Warp3DPPC demos</strong> from scene.org: Planet Potion, Kheshkhash, Heavy Traffic, Sulaco, By Night, Option, Future Visions, demotron++, and eight demos by MadWizards (Fate fits karma, Cruel karma forms, Cull Bazaar and others). From pouet.net: No Sync, No Sync is Back!, The Unbelievable Truth, Plus, Serial Interference, AtLast, Logik! and UltraPunch.</li>
+      <li><strong>PowerUp</strong>: Glare, Demoskope, Universe.</li>
+      <li><strong>Games</strong>: the WarpOS port of wipEout 2097, both builds of the FreeSpace demo (PPC and 68060), BlitzQuake (WarpOS), Quake III Arena (68k MiniGL), and the 68k port of wipEout through StormMESA.</li>
+      <li><strong>68k Warp3D and MiniGL</strong>: Rebirth, The Vague #1, Cow3D, Microbe3D, MKD DeathTrial, GLSokoban, gears68k, and the PiStorm3D samples.</li>
+      <li><strong>PPC tools</strong>: lha, arc, bzip2, PPCUnArj, AFlops, dhry, ppclibemu's examples and more.</li>
+    </ul>
+    <p>The full table, with notes on each program, is in <a href="https://github.com/ceetee91/amithlon-up/blob/master/readme_ppc.md#software">readme_ppc.md</a>.</p>
+  </section>
+
+  <section id="status" class="narrow">
+    <h2>State of the project</h2>
+    <div class="note blue">
+      <p><strong>Release 0.1.0</strong>, the <a href="https://github.com/ceetee91/amithlon-up/releases/tag/v0.1.0">prebuilt stick</a>, is a pre-release: it has been tested in QEMU with UEFI and with a BIOS, not yet on a real PC.</p>
+      <p><strong>The 3D and PowerPC additions have so far been tested in QEMU only</strong>, with Mesa's llvmpipe on virtio-gpu, and the hard disk installer with virtual disks only. Real Intel, AMD and NVIDIA GPUs still have to be measured. The base system from m6502/amithlon has been run on real PCs.</p>
+    </div>
+    <p>Known open items:</p>
+    <ul>
+      <li>The Amiga's clock runs about three times slow while a 68k program keeps the emulator's 68k fully busy.</li>
+      <li>Warp3D V4 draws texture unit 0 only, and minigl's MGLLockBack is not available.</li>
+      <li>The demo New Age sometimes stays black after its title, and Drowned Offshore sometimes starts without its music; both work at another start.</li>
+      <li>PowerUp's debugger calls (PPCStartTask and PPCStopTask) do nothing, and exception hooks cannot resume a crashed task.</li>
+    </ul>
+  </section>
+
+  <section id="credits" class="narrow">
+    <h2>Credits and license</h2>
+    <ul>
+      <li><strong>Amithlon</strong>: Bernd Meyer and Harald Frank; published by Haage &amp; Partner, 2001.</li>
+      <li><strong>Amithlon on a current kernel</strong>: <a href="https://github.com/m6502/amithlon">m6502/amithlon</a>, by Manuel Montoto and its testers.</li>
+      <li><strong>AmithlonUp</strong>: the 3D, PowerPC and installer work in this fork, by ceetee91, developed with the help of AI.</li>
+      <li>The 3D APIs are implemented on top of <a href="https://mesa3d.org/">Mesa</a>. The tests use <a href="https://www.qemu.org/">QEMU</a> and the Musashi 68k core.</li>
+    </ul>
+    <p>The project's code is under the GNU General Public License, version 2 only. That covers its programs, kernel modules and scripts, not Amithlon's files or AmigaOS. Amiga, AmigaOS and the names of the demos and games belong to their owners.</p>
+  </section>
+</main>
+
+<footer><div class="wrap">AmithlonUp · <a href="https://github.com/ceetee91/amithlon-up">source</a> · <a href="https://github.com/m6502/amithlon">upstream</a> · <a href="../index.html">ceetee91</a></div></footer>
+</body>
+</html>
