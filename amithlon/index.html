@@ -46,7 +46,7 @@
     <h2>Background</h2>
     <p><strong>Amithlon</strong> (Haage &amp; Partner, 2001) ran 68k AmigaOS on ordinary x86 PCs. A 68k just-in-time emulator by Bernd Meyer and Harald Frank ran as the only program on a trimmed, patched Linux 2.4 kernel. The emulator's source was never published. The kernel stayed at 2.4, so Amithlon only knew the hardware of its time: IDE disks, a few network cards, and accelerated graphics on Riva-era NVIDIA and Matrox cards only.</p>
     <p><strong><a href="https://github.com/m6502/amithlon">m6502/amithlon</a></strong> by Manuel Montoto runs the <em>unmodified</em> original emulator on a current Linux kernel. Kernel modules and a supervisor give the emulator the devices it expects. It boots from a USB stick on BIOS and UEFI PCs and uses Linux's drivers for disks, USB, keyboards, touchpads, sound and wired and wireless networks. It has run on about ten real computers from 2011 to 2023, and a 45-part regression test runs it in QEMU.</p>
-    <p><strong>AmithlonUp</strong> is a fork of that project. It adds what the Amiga of the late 1990s got from expansion cards: <strong>3D graphics</strong> and a <strong>PowerPC CPU</strong>. It also adds an installer for a PC's hard disk. The emulator is still the original binary, untouched. Everything new is either a Linux program running next to it or an Amiga library loaded from <code>LIBS:</code>.</p>
+    <p><strong>AmithlonUp</strong> is a fork of that project. It adds what the Amiga of the late 1990s got from expansion cards: <strong>3D graphics</strong> and a <strong>PowerPC CPU</strong>. It also adds an installer for a PC's hard disk. The emulator is still the original binary; its file is untouched, and a few faults are mended in memory while it runs. Everything new is either a Linux program running next to it or an Amiga library loaded from <code>LIBS:</code>.</p>
   </section>
 
   <section id="changes">
@@ -107,6 +107,7 @@
           <li><strong>Amithlon's own AHI sound driver</strong> had three bugs. They caused silence, a dead emulator after AHI_FreeAudio, and the "Cruel karma forms" crash. The setup CD now carries a fixed copy, patched from your own files.</li>
           <li><strong>Sound for programs that know only Paula</strong>, the Amiga's own sound chip: the setup CD installs a <code>Paula</code> command, with two faults of the 2001 original mended (all channels on the right side, and channels that stayed silent at random).</li>
           <li><strong>A race in the emulator's signal handler</strong>: a second signal could overwrite the frame of a native call it was resuming. powerpc.elf patches that one call while the library is open.</li>
+          <li><strong>Two faults in the emulator's 68k compiler</strong>, mended in memory at the start: a crash on some FMOVEM instructions (Quake III Arena), and a carry lost after ADDX, SUBX and bit instructions on some processors (Lamintvro).</li>
           <li>The supervisor no longer hangs when a signal handler runs during its injected mprotect.</li>
         </ul>
       </div>
