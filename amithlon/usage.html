@@ -30,6 +30,7 @@
       <a href="#qemu">Try it in QEMU</a>
       <a href="#stick">USB stick</a>
       <a href="#install">Install on a hard disk</a>
+      <a href="#update">Update an installed disk</a>
       <a href="#libs">3D and PowerPC</a>
       <a href="#tips">Tips for demos</a>
       <a href="#settings">Settings</a>
@@ -39,14 +40,14 @@
 
   <section id="prebuilt">
     <h2>The prebuilt stick</h2>
-    <p>Release <a href="https://github.com/ceetee91/amithlon-up/releases/tag/v0.1.1">0.1.1</a> is a stick image with nothing of Amithlon or AmigaOS on it. You need:</p>
+    <p>Release <a href="https://github.com/ceetee91/amithlon-up/releases/tag/v0.1.2">0.1.2</a> is a stick image with nothing of Amithlon or AmigaOS on it. You need:</p>
     <ul>
       <li>a PC with a 64-bit Intel or AMD processor, BIOS or UEFI (with UEFI, switch Secure Boot off);</li>
       <li>a USB stick of 4 GB or more;</li>
       <li>your own AmigaOS XL CD, as an <code>.iso</code> image (or the CD in a drive of the PC), and the Amithlon 1.31 update, <code>AmithlonUpdate131.lha</code>.</li>
     </ul>
     <h3>1. Write the stick</h3>
-    <p>Download <code>amithlon-prebuilt.img.xz</code> (163 MiB) from the <a href="https://github.com/ceetee91/amithlon-up/releases/tag/v0.1.1">release page</a>. balenaEtcher, Raspberry Pi Imager, GNOME Disks and Rufus write the <code>.xz</code> file as it is. On Linux:</p>
+    <p>Download <code>amithlon-prebuilt.img.xz</code> (165 MiB) from the <a href="https://github.com/ceetee91/amithlon-up/releases/tag/v0.1.2">release page</a>. balenaEtcher, Raspberry Pi Imager, GNOME Disks and Rufus write the <code>.xz</code> file as it is. On Linux:</p>
     <pre><code>sha256sum -c amithlon-prebuilt.img.xz.sha256
 xz -dc amithlon-prebuilt.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync</code></pre>
     <h3>2. Add your CD and the update</h3>
@@ -172,6 +173,20 @@ execute Installation</code></pre>
     </table></div>
   </section>
 
+  <section id="update">
+    <h2>Update an installed disk</h2>
+    <p>From release 0.1.2 on, a newer stick or install CD brings an installed Amithlon up to date. The Amiga's partitions, <code>PC0:</code>, your settings and the copy of your CD stay as they are. It finds Amithlon by its files, so it does not matter how the disk is divided or how many partitions the Amiga has.</p>
+    <ol>
+      <li>Write the new prebuilt stick. Your CD image and the 1.31 update need not be on it: the disk has them.</li>
+      <li>Start the PC from it and choose <strong>Update the Amithlon on a disk of this PC</strong>.</li>
+      <li>Choose the disk. The updater shows which version it has and which it will get. Press Enter to update.</li>
+      <li>When it says <strong>Finished</strong>, take the stick out and press Enter.</li>
+      <li>The libraries inside AmigaOS are in the Amiga's partitions, so they are still the old ones. To renew them, run this in a Shell, then restart:
+        <pre><code>execute PC0:AmithlonSetup/install</code></pre></li>
+    </ol>
+    <p>If the power fails during the update, start from the stick and update again. So far this has only been tested in QEMU.</p>
+  </section>
+
   <section id="libs">
     <h2>Add 3D and PowerPC to the Amiga</h2>
     <p>The Linux side (the GPU renderer and the PPC daemon) comes in the initramfs. The Amiga side is a set of libraries that you copy into the Amiga, for example through the <code>PC0:</code> exchange partition:</p>
@@ -199,7 +214,7 @@ execute Installation</code></pre>
     <ul>
       <li><strong>For 3D in a window, set the Workbench to a 16-bit mode</strong> in ScreenMode prefs. Fullscreen programs pick their own mode; the 15-, 16- and 32-bit modes are listed like the others.</li>
       <li><strong>Choose the Amithlon AHI mode in AHI prefs.</strong> Demos that follow their music, such as Planet Potion, otherwise stay at their first frame.</li>
-      <li><strong>A program is silent?</strong> Amithlon has no Paula, the Amiga's own sound chip. For programs that cannot use AHI, run <code>Paula</code> in a Shell first, and <code>Paula OFF</code> afterwards. The setup of release 0.1.1 installs it.</li>
+      <li><strong>A program is silent?</strong> Amithlon has no Paula, the Amiga's own sound chip. For programs that cannot use AHI, run <code>Paula</code> in a Shell first, and <code>Paula OFF</code> afterwards. The setup of release 0.1.1 or later installs it.</li>
       <li><strong>Give big demos fast memory:</strong> <code>amithlon.pool=384</code> with <code>amithlon.memory=allocated</code>, or <code>--pool 384</code> in QEMU and with mkusb.</li>
       <li><strong>Glare needs a PNG datatype</strong>, for example akPNG from Aminet (<code>util/dtype/akPNG-dt.lha</code>), which Amithlon's disk lacks.</li>
       <li><strong>Many demos open a screen-mode requester first.</strong> Pick a 16-bit mode there.</li>
