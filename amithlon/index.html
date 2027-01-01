@@ -24,7 +24,7 @@
     <h1>Amithlon<span>Up</span></h1>
     <p class="lead">The original Amithlon of 2001, running AmigaOS 3.9 on today's PCs. It runs on a current Linux kernel, draws 3D through the PC's GPU, and has an emulated PowerPC card for WarpOS and PowerUp software.</p>
     <div class="btns">
-      <a class="btn primary" href="https://github.com/ceetee91/amithlon-up/releases/tag/v0.1.2">Download 0.1.2</a>
+      <a class="btn primary" href="https://github.com/ceetee91/amithlon-up/releases/tag/v0.1.3">Download 0.1.3</a>
       <a class="btn" href="showcase.html">See the 3D showcase</a>
       <a class="btn" href="usage.html">How to use it</a>
       <a class="btn" href="https://github.com/ceetee91/amithlon-up">Source on GitHub</a>
@@ -81,7 +81,28 @@
           <li>Only changed rows are uploaded, and frames are page-flipped at vertical blank.</li>
           <li>The mouse pointer is a KMS hardware cursor.</li>
           <li>The CPU presenter takes over if the GPU path cannot start.</li>
+          <li>Print Screen or F13 saves a picture of the screen.</li>
         </ul>
+      </div>
+      <div class="card">
+        <h3>Older graphics chips</h3>
+        <p>The fastest way that the PC's graphics chip allows is chosen by itself:</p>
+        <ul>
+          <li><strong>OpenGL ES 3</strong>: everything on the GPU. OpenGL ES programs now also run on chips with ES 3.0 only, such as Intel's HD 3000.</li>
+          <li><strong>OpenGL 2.1</strong>, for example Intel before Sandy Bridge, Radeon 9500 to X1950 and GeForce FX to 7: the screen, Warp3D, StormMESA and MiniGL on the GPU, after a self-test. OpenGL ES programs need <code>amithlon.gl21=0</code> there, and the CPU then draws.</li>
+          <li><strong>Anything else</strong>: the CPU draws both the screen and the 3D.</li>
+        </ul>
+        <p class="dim">New in 0.1.3, and not yet tried on a real card of that age.</p>
+      </div>
+      <div class="card">
+        <h3>Wi-Fi and graphics firmware on the stick</h3>
+        <ul>
+          <li>The prebuilt stick joins <strong>wireless networks</strong> (WPA2 and WPA3): put the name and passphrase into <code>amithlon/wifi.txt</code>.</li>
+          <li>It has the firmware of Intel, Realtek, MediaTek and Qualcomm Atheros Wi-Fi cards (built-in ones, not USB sticks).</li>
+          <li>It also has the firmware of AMD, NVIDIA and Intel graphics chips, which many of them need before they can draw.</li>
+          <li>The makers' licences are on the stick, in <code>amithlon/firmware/LICENSES.txt</code>.</li>
+        </ul>
+        <p class="dim">New in 0.1.3: the sticks before it had neither.</p>
       </div>
       <div class="card">
         <h3>A new <code>amithlon_fb</code> kernel module</h3>
@@ -178,7 +199,7 @@
   <section id="status" class="narrow">
     <h2>State of the project</h2>
     <div class="note blue">
-      <p><strong>Release 0.1.2</strong>, the <a href="https://github.com/ceetee91/amithlon-up/releases/tag/v0.1.2">prebuilt stick</a>, is a pre-release: it has been tested in QEMU with UEFI and with a BIOS, not yet on a real PC.</p>
+      <p><strong>Release 0.1.3</strong>, the <a href="https://github.com/ceetee91/amithlon-up/releases/tag/v0.1.3">prebuilt stick</a>, is a pre-release: it has been tested in QEMU with UEFI and with a BIOS, not yet on a real PC.</p>
       <p><strong>The 3D and PowerPC additions have so far been tested in QEMU only</strong>, with Mesa's llvmpipe on virtio-gpu, and the hard disk installer with virtual disks only. Real Intel, AMD and NVIDIA GPUs still have to be measured. The base system from m6502/amithlon has been run on real PCs.</p>
     </div>
     <p>Known open items:</p>

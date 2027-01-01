@@ -40,18 +40,19 @@
 
   <section id="prebuilt">
     <h2>The prebuilt stick</h2>
-    <p>Release <a href="https://github.com/ceetee91/amithlon-up/releases/tag/v0.1.2">0.1.2</a> is a stick image with nothing of Amithlon or AmigaOS on it. You need:</p>
+    <p>Release <a href="https://github.com/ceetee91/amithlon-up/releases/tag/v0.1.3">0.1.3</a> is a stick image with nothing of Amithlon or AmigaOS on it. You need:</p>
     <ul>
       <li>a PC with a 64-bit Intel or AMD processor, BIOS or UEFI (with UEFI, switch Secure Boot off);</li>
       <li>a USB stick of 4 GB or more;</li>
       <li>your own AmigaOS XL CD, as an <code>.iso</code> image (or the CD in a drive of the PC), and the Amithlon 1.31 update, <code>AmithlonUpdate131.lha</code>.</li>
     </ul>
     <h3>1. Write the stick</h3>
-    <p>Download <code>amithlon-prebuilt.img.xz</code> (165 MiB) from the <a href="https://github.com/ceetee91/amithlon-up/releases/tag/v0.1.2">release page</a>. balenaEtcher, Raspberry Pi Imager, GNOME Disks and Rufus write the <code>.xz</code> file as it is. On Linux:</p>
+    <p>Download <code>amithlon-prebuilt.img.xz</code> (275 MiB) from the <a href="https://github.com/ceetee91/amithlon-up/releases/tag/v0.1.3">release page</a>. balenaEtcher, Raspberry Pi Imager, GNOME Disks and Rufus write the <code>.xz</code> file as it is. On Linux:</p>
     <pre><code>sha256sum -c amithlon-prebuilt.img.xz.sha256
 xz -dc amithlon-prebuilt.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync</code></pre>
     <h3>2. Add your CD and the update</h3>
     <p>The stick's first partition, <code>AMITHLON</code>, is a FAT volume that any computer can write to. Copy <code>AmigaOS XL.iso</code> and <code>AmithlonUpdate131.lha</code> onto it, at the top or into <code>amithlon/</code>.</p>
+    <p>For a wireless network, open <code>amithlon/wifi.txt</code> there with any text editor and fill in the network's name and passphrase. The passphrase stands in that file as you type it.</p>
     <h3>3. Start the PC from the stick</h3>
     <p>The first start shows line by line what it builds from your files:</p>
     <ul>
@@ -232,7 +233,8 @@ execute Installation</code></pre>
     </ul>
     <div class="tbl"><table>
       <tr><th>Option</th><th>Default</th><th>What it does</th></tr>
-      <tr><td><code>amithlon.presenter=cpu</code></td><td>GPU</td><td>Show the screen with the CPU presenter instead of amithlon-gl</td></tr>
+      <tr><td><code>amithlon.presenter=cpu</code></td><td>GPU</td><td>Show the screen with the CPU presenter instead of amithlon-gl; the CPU then draws the 3D too</td></tr>
+      <tr><td><code>amithlon.gl21=0</code></td><td>on</td><td>On a graphics chip without OpenGL ES 3, do not use OpenGL 2.1: the CPU draws. OpenGL ES programs need this there; also try it if 3D looks wrong</td></tr>
       <tr><td><code>amithlon.scale=fit|integer|stretch</code></td><td>fit</td><td>How the Amiga screen is scaled to the panel</td></tr>
       <tr><td><code>amithlon.cursor=0</code></td><td>KMS cursor</td><td>The emulator draws the mouse pointer itself</td></tr>
       <tr><td><code>amithlon.accel=off</code></td><td>on</td><td>The emulator draws 2D itself instead of amithlon_fb</td></tr>
