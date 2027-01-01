@@ -187,8 +187,8 @@
     <h2>What runs</h2>
     <p>The following were tested under QEMU. Each has screenshots in the <a href="showcase.html">showcase</a>.</p>
     <ul>
-      <li><strong>WarpOS and Warp3DPPC demos</strong> from scene.org: Planet Potion, Kheshkhash, Heavy Traffic, Sulaco, By Night, Option, Future Visions, demotron++, and eight demos by MadWizards (Fate fits karma, Cruel karma forms, Cull Bazaar and others). From pouet.net: No Sync, No Sync is Back!, The Unbelievable Truth, Plus, Serial Interference, AtLast, Logik! and UltraPunch. From Aminet: Bounce and DSoaB.</li>
-      <li><strong>PowerUp</strong>: Glare, Demoskope, Universe.</li>
+      <li><strong>WarpOS and Warp3DPPC demos</strong> from scene.org: Planet Potion, Kheshkhash, Heavy Traffic, Sulaco, By Night, Option, Future Visions, demotron++, and eight demos by MadWizards (Fate fits karma, Cruel karma forms, Cull Bazaar and others). From pouet.net: No Sync, No Sync is Back!, The Unbelievable Truth, Plus, Serial Interference, AtLast, Logik!, UltraPunch and 212. From Aminet: Bounce and DSoaB.</li>
+      <li><strong>PowerUp</strong>: Glare, Demoskope, Universe, Velocity, Drowned Offshore, The Field Where I Died and Absolon.</li>
       <li><strong>Games</strong>: the WarpOS port of wipEout 2097, both builds of the FreeSpace demo (PPC and 68060), BlitzQuake and GLSokoban (WarpOS), Quake III Arena and BlockQuest (68k MiniGL), and the 68k port of wipEout and ImuBox through StormMESA.</li>
       <li><strong>68k Warp3D and MiniGL</strong>: Rebirth, The Vague #1, Cow3D, Microbe3D, Lamintvro, MKD DeathTrial, gears68k, and the PiStorm3D samples.</li>
       <li><strong>PPC tools</strong>: lha, arc, bzip2, PPCUnArj, AFlops, dhry, ppclibemu's examples and more.</li>
@@ -202,13 +202,6 @@
       <p><strong>Release 0.1.3</strong>, the <a href="https://github.com/ceetee91/amithlon-up/releases/tag/v0.1.3">prebuilt stick</a>, is a pre-release: it has been tested in QEMU with UEFI and with a BIOS, not yet on a real PC.</p>
       <p><strong>The 3D and PowerPC additions have so far been tested in QEMU only</strong>, with Mesa's llvmpipe on virtio-gpu, and the hard disk installer with virtual disks only. Real Intel, AMD and NVIDIA GPUs still have to be measured. The base system from m6502/amithlon has been run on real PCs.</p>
     </div>
-    <p>Known open items:</p>
-    <ul>
-      <li>The Amiga's clock runs about three times slow while a 68k program keeps the emulator's 68k fully busy.</li>
-      <li>Warp3D V4 draws texture unit 0 only, and minigl's MGLLockBack is not available.</li>
-      <li>The demo New Age sometimes stays black after its title, and Drowned Offshore sometimes starts without its music; both work at another start.</li>
-      <li>PowerUp's debugger calls (PPCStartTask and PPCStopTask) do nothing, and exception hooks cannot resume a crashed task.</li>
-    </ul>
   </section>
 
   <section id="credits" class="narrow">
